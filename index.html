@@ -23,6 +23,7 @@ body{margin:0;background:#eef2f0}
 .home h1 span{color:#fcd116}
 .home p{font-size:15px;opacity:.9;line-height:1.5;max-width:480px;margin:auto}
 .btn-conn{margin:22px auto 0;background:#fcd116;color:#000;border:0;padding:16px 30px;border-radius:30px;font-weight:900;font-size:17px;width:280px;max-width:90%;cursor:pointer}
+.btn-creator{margin:12px auto 0;background:#001a8a;color:#fff;border:2px solid #fcd116;padding:14px 20px;border-radius:30px;font-weight:900;font-size:15px;width:280px;max-width:90%;cursor:pointer}
 .btn-dash{margin:12px auto 0;background:#fff;color:#0f3d2e;border:0;padding:14px 20px;border-radius:30px;font-weight:800;width:280px;max-width:90%;cursor:pointer}
 .home-info-box{background:#fff;color:#0f3d2e;border:3px solid #fcd116;border-radius:14px;padding:12px 14px;max-width:480px;margin:14px auto 0;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .home-info-box b{color:#001a8a}
@@ -148,8 +149,10 @@ body *{visibility:hidden}
 <p>Pour toutes les écoles du Bénin.<br>Remplis, génère et imprime tes cartes recto verso, pour toute ta classe.</p>
 <div class="cards-demo"><div class="demo"><b>CARTE D'IDENTITÉ SCOLAIRE</b><br><br><span style="color:#001a8a;font-weight:900">NOM :</span> ...<br><span style="color:#008751;font-weight:900">Prénoms :</span> ...<br>Classe : CM2</div><div class="demo"><b>CARTE D'IDENTITÉ SCOLAIRE</b><br><br><span style="color:#001a8a;font-weight:900">NOM :</span> ...<br><span style="color:#008751;font-weight:900">Prénoms :</span> ...<br>Classe : CM2</div></div>
 <br>
-<button type="button" id="btnConnHome" class="btn-conn" onclick="openDrawer()">🔐 CONNEXION</button>
-<p style="font-size:13px;margin:8px auto 0;color:#fcd116;font-weight:700;max-width:320px">👆 Clique ici pour te connecter, que tu sois utilisateur ou créateur.</p>
+<button type="button" id="btnConnHome" class="btn-conn" onclick="openDrawer()">🔐 CONNEXION UTILISATEUR</button>
+<p style="font-size:13px;margin:8px auto 0;color:#fcd116;font-weight:700;max-width:320px">👆 Pour les Directeurs et Enseignants, pour créer tes cartes.</p>
+<button type="button" class="btn-creator" onclick="openCreatorDrawer()">👑 BUREAU CRÉATEUR - SUIVI</button>
+<p style="font-size:12px;margin:6px auto 0;color:#fff;opacity:.9;max-width:320px">👆 Seulement pour toi. Tu crées ton propre compte créateur avec ton E-mail et ton mot de passe.</p>
 <br>
 <button type="button" id="btnDash" class="btn-dash hidden" onclick="goDash()">➡️ ALLER À MON COMPTE</button>
 <div class="home-info-box">ℹ️ <b>Directeurs et Enseignants</b><br>🎁 <b>Version GRATUITE - Cartes illimitées</b><br><span style="font-weight:800;color:#008751">PRIMAIRE & SECONDAIRE</span></div>
@@ -165,22 +168,21 @@ body *{visibility:hidden}
 </div>
 <div class="flag-thin"><div class="g"></div><div class="y"></div><div class="r"></div></div>
 </div>
-<div id="overlay" class="overlay" onclick="closeDrawer()"></div>
+<div id="overlay" class="overlay" onclick="closeDrawer();closeCreatorDrawer()"></div>
 <div id="drawer" class="drawer">
 <span class="close" onclick="closeDrawer()">✖</span>
 <div id="viewLogin">
-<h2 style="color:#0f3d2e;margin-top:30px">Connexion</h2>
+<h2 style="color:#0f3d2e;margin-top:30px">Connexion Utilisateur</h2>
 <div id="maintLoginMsg" class="hidden" style="background:#ff0000;color:#fff;padding:10px;border-radius:8px;font-size:13px;font-weight:800;text-align:center">🚧 PLATEFORME EN MAINTENANCE 🚧</div>
 <label>E-mail</label><input id="loginId" type="email" placeholder="Ex: exemple@gmail.com">
 <label>Mot de passe</label><input id="loginPass" type="password">
 <button type="button" class="btn-main" onclick="doLogin()">SE CONNECTER</button>
 <div class="link" onclick="showView('forgot')">Mot de passe oublié ? Clique ici</div>
 <div class="link" onclick="showView('signup')">Pas encore de compte ? Crée un compte</div>
-<div id="creatorSignupLink" class="link hidden" onclick="showView('creatorSignup')">Créer mon compte de suivi (Créateur) - 1 seul compte</div>
 <p id="loginMsg" style="color:red;font-size:13px"></p>
 </div>
 <div id="viewSignup" class="hidden">
-<h2 style="color:#0f3d2e;margin-top:30px">Créer un compte</h2>
+<h2 style="color:#0f3d2e;margin-top:30px">Créer un compte Utilisateur</h2>
 <label>Nom</label><input id="s-nom"><label>Prénoms</label><input id="s-prenom">
 <label>E-mail</label><input id="s-email" type="email" placeholder="Ex: exemple@gmail.com">
 <label>Numéro WhatsApp</label><input id="s-tel" type="tel" placeholder="Ex: 01 XX XX XX XX">
@@ -192,25 +194,46 @@ body *{visibility:hidden}
 <div class="link" onclick="showView('login')">J'ai déjà un compte, me connecter</div>
 <p id="signupMsg" style="color:red;font-size:13px"></p>
 </div>
-<div id="viewCreatorSignup" class="hidden">
-<h2 style="color:#001a8a;margin-top:30px">Créer mon compte de suivi (Créateur)</h2>
-<p style="font-size:13px;color:#555">C'est toi qui choisis ton E-mail et ton mot de passe de suivi. <b>Après ta création, ce bouton disparaîtra pour toujours, toi seul auras ce compte.</b></p>
-<label>Nom</label><input id="c-nom" placeholder="Ex: TOGLA">
-<label>Prénoms</label><input id="c-prenom" placeholder="Ex: Igor">
-<label>Ton E-mail de suivi</label><input id="c-email" type="email" placeholder="Ton E-mail de suivi">
-<label>Numéro WhatsApp</label><input id="c-tel" type="tel" placeholder="Ex: 01 XX XX XX XX">
-<label>Crée ton mot de passe de suivi</label><input id="c-pass" type="password" placeholder="Choisis ton mot de passe">
-<button type="button" class="btn-main" style="background:#001a8a" onclick="doCreatorSignup()">CRÉER MON COMPTE DE SUIVI</button>
-<div class="link" onclick="showView('login')">J'ai déjà mon compte de suivi, me connecter</div>
-<p id="creatorSignupMsg" style="color:red;font-size:13px"></p>
-</div>
 <div id="viewForgot" class="hidden">
 <h2 style="color:#0f3d2e;margin-top:30px">Mot de passe oublié</h2>
-<p style="font-size:12px;color:#555">Tu vas recevoir un lien sécurisé par Gmail pour changer ton mot de passe.</p>
 <label>Ton E-mail (celui du compte)</label><input id="f-nom" type="email" placeholder="Ex: exemple@gmail.com">
-<button type="button" class="btn-main" onclick="doForgot()">ENVOYER LE LIEN DE RÉINITIALISATION</button>
+<label>Nouveau mot de passe</label><input id="f-pass" type="password">
+<button type="button" class="btn-main" onclick="doForgot()">CHANGER LE MOT DE PASSE</button>
 <div class="link" onclick="showView('login')">Retour à la connexion</div>
 <p id="forgotMsg" style="color:green;font-size:13px"></p>
+</div>
+</div>
+<div id="creatorDrawer" class="drawer">
+<span class="close" onclick="closeCreatorDrawer()">✖</span>
+<div id="creatorLoginView">
+<h2 style="color:#001a8a;margin-top:30px">👑 BUREAU CRÉATEUR</h2>
+<p style="font-size:13px;color:#555">Ton suivi à part. Connecte-toi avec <b>ton propre E-mail et ton propre mot de passe créateur</b> que tu as choisis toi-même.</p>
+<label>Ton E-mail Créateur</label><input id="c-login-email" type="email" placeholder="Ton E-mail créateur">
+<label>Ton Mot de passe Créateur</label><input id="c-login-pass" type="password" placeholder="Ton mot de passe créateur">
+<button type="button" class="btn-main" style="background:#001a8a" onclick="doCreatorLogin()">ENTRER DANS MON BUREAU</button>
+<div class="link" onclick="showCreatorView('forgot')">Mot de passe créateur oublié ? Clique ici</div>
+<div class="link" onclick="showCreatorView('signup')">Pas encore de compte créateur ? Crée ton compte créateur ici</div>
+<p id="creatorMsg" style="color:red;font-size:13px"></p>
+</div>
+<div id="creatorSignupView" class="hidden">
+<h2 style="color:#001a8a;margin-top:30px">Créer mon compte Créateur</h2>
+<p style="font-size:13px;color:#555">C'est toi qui choisis ton E-mail et ton mot de passe. Ce compte est à part, il ne se mélange pas avec les utilisateurs.</p>
+<label>Nom</label><input id="c-nom" placeholder="Ex: TOGLA">
+<label>Prénoms</label><input id="c-prenom" placeholder="Ex: Igor">
+<label>Ton E-mail Créateur</label><input id="c-email" type="email" placeholder="Ton E-mail créateur">
+<label>Numéro WhatsApp</label><input id="c-tel" type="tel" placeholder="Ex: 01 XX XX XX XX">
+<label>Crée ton mot de passe Créateur</label><input id="c-pass" type="password" placeholder="Choisis ton mot de passe">
+<button type="button" class="btn-main" style="background:#001a8a" onclick="doCreatorSignup()">CRÉER MON COMPTE CRÉATEUR</button>
+<div class="link" onclick="showCreatorView('login')">J'ai déjà mon compte créateur, me connecter</div>
+<p id="creatorSignupMsg" style="color:red;font-size:13px"></p>
+</div>
+<div id="creatorForgotView" class="hidden">
+<h2 style="color:#001a8a;margin-top:30px">Mot de passe Créateur oublié</h2>
+<label>Ton E-mail Créateur</label><input id="c-f-email" type="email" placeholder="Ton E-mail créateur">
+<label>Nouveau mot de passe Créateur</label><input id="c-f-pass" type="password">
+<button type="button" class="btn-main" style="background:#001a8a" onclick="doCreatorForgot()">CHANGER LE MOT DE PASSE CRÉATEUR</button>
+<div class="link" onclick="showCreatorView('login')">Retour à la connexion créateur</div>
+<p id="creatorForgotMsg" style="color:green;font-size:13px"></p>
 </div>
 </div>
 <div id="bureau" class="hidden">
@@ -288,7 +311,7 @@ const firebaseConfig={apiKey:"AIzaSyDmcxZDRuArMwjFWdzmcRhD42YS3Xp9jDs",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 let maintenanceOn=false, isCreatorSession=false, creatorUser=null;
-db.ref('settings/maintenance').on('value',function(snap){ maintenanceOn=(snap.val()===true); refreshMaintenanceUI(); });
+db.ref('settings/maintenance').on('value',function(snap){ maintenanceOn=(snap.val()===true); refreshMaintenanceUI(); if(currentUser && maintenanceOn){let b=document.getElementById('maintUserBlock');let n=document.getElementById('normalDashContent'); if(b) b.classList.remove('hidden'); if(n) n.classList.add('hidden');} if(currentUser && !maintenanceOn){let b=document.getElementById('maintUserBlock');let n=document.getElementById('normalDashContent'); if(b) b.classList.add('hidden'); if(n) n.classList.remove('hidden');} });
 let theme="#001a8a",bgColor="#ffffff",cachetSrc="",count=0,currentUser=null,currentOrder="primaire", allUsersFromFirebase=[];
 const FLAG='<div class="flag-center"><div class="g"></div><div class="y"></div><div class="r"></div></div>';
 function getOrderLabel(){ return currentOrder=="secondaire" ? "SECONDAIRE" : "PRIMAIRE"; }
@@ -313,27 +336,51 @@ function toggleMaintenance(){
 }
 function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show')}
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
-function showView(v){['login','signup','forgot','creatorSignup'].forEach(function(x){let el=document.getElementById('view'+x.charAt(0).toUpperCase()+x.slice(1)); if(el) el.classList.add('hidden')});document.getElementById('view'+v.charAt(0).toUpperCase()+v.slice(1)).classList.remove('hidden')}
+function openCreatorDrawer(){document.getElementById('creatorDrawer').classList.add('open');document.getElementById('overlay').classList.add('show'); showCreatorView('login')}
+function closeCreatorDrawer(){document.getElementById('creatorDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+function showCreatorView(v){['login','signup','forgot'].forEach(function(x){let el=document.getElementById('creator'+x.charAt(0).toUpperCase()+x.slice(1)+'View'); if(el) el.classList.add('hidden')}); let show=document.getElementById('creator'+v.charAt(0).toUpperCase()+v.slice(1)+'View'); if(show) show.classList.remove('hidden')}
+function showView(v){['login','signup','forgot'].forEach(function(x){document.getElementById('view'+x.charAt(0).toUpperCase()+x.slice(1)).classList.add('hidden')});document.getElementById('view'+v.charAt(0).toUpperCase()+v.slice(1)).classList.remove('hidden')}
 function getUsers(){try{return JSON.parse(localStorage.getItem('users')||'[]')}catch(e){return[]}}
 function saveUsers(u){localStorage.setItem('users',JSON.stringify(u))}
 function doCreatorSignup(){
   let nom=document.getElementById('c-nom').value.trim(), prenom=document.getElementById('c-prenom').value.trim(), email=document.getElementById('c-email').value.trim().toLowerCase(), tel=document.getElementById('c-tel').value.trim(), pass=document.getElementById('c-pass').value;
   if(!nom||!prenom||!email||!tel||!pass){document.getElementById('creatorSignupMsg').textContent="Remplis toutes les cases créateur.";return}
+  if(!email.includes("@")){document.getElementById('creatorSignupMsg').textContent="Mets un vrai E-mail créateur avec @";return}
   db.ref('creators/'+emailKey(email)).once('value').then(function(snap){
-    if(snap.val()){document.getElementById('creatorSignupMsg').textContent="Ce compte créateur existe déjà. Connecte-toi.";return}
+    if(snap.val()){document.getElementById('creatorSignupMsg').textContent="Ce compte créateur existe déjà. Connecte-toi avec cet E-mail et ton mot de passe.";return}
     let creator={nom:nom, prenom:prenom, email:email, tel:tel, pass:pass, role:'createur', date:new Date().toLocaleString('fr-FR')};
-    db.ref('creators/'+emailKey(email)).set(creator).then(function(){ creatorUser=creator; isCreatorSession=true; try{localStorage.setItem('tigor_creator', JSON.stringify(creator))}catch(e){} closeDrawer(); openBureau(); alert("✅ Compte créateur créé ! Bienvenue "+prenom+" "+nom+"."); });
+    db.ref('creators/'+emailKey(email)).set(creator).then(function(){ creatorUser=creator; isCreatorSession=true; try{localStorage.setItem('tigor_creator', JSON.stringify(creator))}catch(e){} closeCreatorDrawer(); openBureau(); alert("✅ Compte créateur créé ! Bienvenue "+prenom+" "+nom+". Tu es dans ton Bureau."); });
+  });
+}
+function doCreatorLogin(){
+  let email=document.getElementById('c-login-email').value.trim().toLowerCase(), pass=document.getElementById('c-login-pass').value;
+  if(!email||!pass){document.getElementById('creatorMsg').textContent="Mets ton E-mail créateur et ton mot de passe créateur.";return}
+  db.ref('creators/'+emailKey(email)).once('value').then(function(snap){
+    let u=snap.val();
+    if(!u){document.getElementById('creatorMsg').textContent="Ce compte créateur n'existe pas encore. Clique sur 'Créer mon compte créateur' pour le créer avec ton E-mail et ton mot de passe.";return}
+    if(u.pass!==pass){document.getElementById('creatorMsg').textContent="Mot de passe créateur incorrect. Clique sur 'Mot de passe oublié' pour en mettre un nouveau.";return}
+    creatorUser={nom:u.nom||"", prenom:u.prenom||"", email:u.email||email, tel:u.tel||"", pass:u.pass};
+    isCreatorSession=true;
+    try{localStorage.setItem('tigor_creator', JSON.stringify(creatorUser))}catch(e){}
+    closeCreatorDrawer(); openBureau();
+  });
+}
+function doCreatorForgot(){
+  let email=document.getElementById('c-f-email').value.trim().toLowerCase(), np=document.getElementById('c-f-pass').value;
+  if(!email||!np){document.getElementById('creatorForgotMsg').textContent="Mets ton E-mail créateur et ton nouveau mot de passe.";return}
+  db.ref('creators/'+emailKey(email)).once('value').then(function(snap){
+    if(!snap.val()){document.getElementById('creatorForgotMsg').textContent="Compte créateur non trouvé. Crée d'abord ton compte créateur.";return}
+    db.ref('creators/'+emailKey(email)+'/pass').set(np).then(function(){ document.getElementById('creatorForgotMsg').textContent="Mot de passe créateur changé ! Connecte-toi maintenant."; showCreatorView('login'); });
   });
 }
 function openBureau(){
   document.getElementById('home').classList.add('hidden'); document.getElementById('dash').classList.add('hidden'); document.getElementById('choose').classList.add('hidden'); document.getElementById('bureau').classList.remove('hidden');
   if(creatorUser){ document.getElementById('bureauName').textContent="👑 BUREAU CRÉATEUR - "+(creatorUser.prenom||"")+" "+(creatorUser.nom||""); document.getElementById('bureauEmail').textContent=(creatorUser.email||""); }
   let st=getStats(); document.getElementById('statConnexions').textContent=st.connexions; document.getElementById('statCartes').textContent=st.cartes;
-  updateCreatorBox(); ecouterTousLesUtilisateurs(); refreshMaintenanceUI();
+  updateCreatorBox(); ecouterValidations(); ecouterTousLesUtilisateurs(); refreshMaintenanceUI();
 }
 function logoutCreator(){isCreatorSession=false; creatorUser=null; try{localStorage.removeItem('tigor_creator')}catch(e){} document.getElementById('bureau').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); refreshMaintenanceUI();}
 function backToHomeFromBureau(){document.getElementById('bureau').classList.add('hidden'); document.getElementById('home').classList.remove('hidden');}
-function ecouterTousLesUtilisateurs(){ db.ref('users').on('value', function(snap){ let data=snap.val()||{}; allUsersFromFirebase=Object.values(data); let el=document.getElementById('statUsers'); if(el) el.textContent=allUsersFromFirebase.length; updateCreatorBox(); }); }
 function updateCreatorBox(){
   if(!isCreatorSession) return; refreshMaintenanceUI();
   let users=allUsersFromFirebase.length>0 ? allUsersFromFirebase : getUsers();
@@ -344,11 +391,16 @@ function updateCreatorBox(){
   filt.forEach(function(u,i){let tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td><b>'+(u.nom||"")+'</b></td><td>'+(u.prenom||"")+'</td><td>'+(u.email||"")+'</td><td>'+(u.poste||"")+'</td><td>'+(u.ecole||"")+'</td><td>'+(u.com||"")+'</td><td>'+(u.dep||"")+'</td><td>'+(u.tel||'')+'</td>';body.appendChild(tr)});
   document.getElementById('creatorEmpty').textContent=filt.length==0?"Aucun utilisateur pour le moment.":"";
 }
+function ecouterTousLesUtilisateurs(){ db.ref('users').on('value', function(snap){ let data=snap.val()||{}; allUsersFromFirebase=Object.values(data); let el=document.getElementById('statUsers'); if(el) el.textContent=allUsersFromFirebase.length; updateCreatorBox(); }); }
+function ecouterValidations(){}
 function normaliserTel(t){return (t||'').replace(/[^0-9]/g,'').slice(-10)}
 function doSignup(){
 if(isMaintenance()){document.getElementById('signupMsg').textContent="🚧 Plateforme en maintenance.";return}
 let nom=document.getElementById('s-nom').value.trim(),prenom=document.getElementById('s-prenom').value.trim(),email=document.getElementById('s-email').value.trim().toLowerCase(),tel=document.getElementById('s-tel').value.trim(),poste=document.getElementById('s-poste').value,dep=document.getElementById('s-dep').value,com=document.getElementById('s-commune').value.trim(),ecole=document.getElementById('s-ecole').value.trim(),pass=document.getElementById('s-pass').value;
 if(!nom||!prenom||!email||!tel||!poste||!dep||!com||!ecole||!pass){document.getElementById('signupMsg').textContent="Remplis toutes les cases, y compris le numéro WhatsApp !";return}
+if(!email.includes("@")){document.getElementById('signupMsg').textContent="Mets un vrai E-mail avec @";return}
+let telNorm=normaliserTel(tel);
+if(telNorm.length<10){document.getElementById('signupMsg').textContent="Mets un vrai numéro WhatsApp à 10 chiffres.";return}
 let users=getUsers();
 if(users.find(function(u){return (u.email||"").toLowerCase()==email})){document.getElementById('signupMsg').textContent="Cet E-mail a déjà un compte. Clique sur 'J'ai déjà un compte, me connecter'.";return}
 let user={nom:nom,prenom:prenom,email:email,tel:tel,poste:poste,dep:dep,com:com,ecole:ecole,pass:pass,date:new Date().toLocaleString('fr-FR')};
@@ -361,20 +413,26 @@ function doLogin(){
 let id=document.getElementById('loginId').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value;
 if(!id||!pass){document.getElementById('loginMsg').textContent="Mets ton E-mail et ton mot de passe.";return}
 db.ref('users/'+emailKey(id)).once('value').then(function(snap){
-  let u=snap.val(); if(!u){ u=getUsers().find(function(x){return (x.email||"").toLowerCase()==id}); }
+  let u=snap.val();
+  if(!u){ u=getUsers().find(function(x){return (x.email||"").toLowerCase()==id}); }
   if(!u){document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore. Crée un compte.";return}
   if(u.pass!==pass){document.getElementById('loginMsg').textContent="Mot de passe incorrect. Clique sur 'Mot de passe oublié'.";return}
   if(isMaintenance()){document.getElementById('loginMsg').textContent="🚧 Plateforme en maintenance.";return}
   currentUser={nom:u.nom||"", prenom:u.prenom||"", email:u.email||id, tel:u.tel||"", poste:u.poste||"", dep:u.dep||"", com:u.com||"", ecole:u.ecole||"", pass:u.pass};
+  let users=getUsers(); if(!users.find(function(x){return (x.email||"").toLowerCase()==id})){ users.push(currentUser); saveUsers(users); }
   let st=getStats();st.connexions++;saveStats(st);showChoose();
 });
 }
 function doForgot(){
-let email=document.getElementById('f-nom').value.trim().toLowerCase();
-if(!email){document.getElementById('forgotMsg').textContent="Mets ton E-mail.";return}
+let email=document.getElementById('f-nom').value.trim().toLowerCase(),np=document.getElementById('f-pass').value;
+if(!email||!np){document.getElementById('forgotMsg').textContent="Mets ton E-mail et ton nouveau mot de passe.";return}
 db.ref('users/'+emailKey(email)).once('value').then(function(snap){
-  if(!snap.val()){document.getElementById('forgotMsg').textContent="Compte non trouvé. Crée d'abord ton compte.";return}
-  document.getElementById('forgotMsg').textContent="Compte trouvé. Contacte Mr TOGLA sur WhatsApp pour réinitialiser.";
+  let u=snap.val();
+  if(!u){document.getElementById('forgotMsg').textContent="Compte non trouvé. Crée d'abord ton compte.";return}
+  db.ref('users/'+emailKey(email)+'/pass').set(np).then(function(){
+    let users=getUsers();let lu=users.find(function(x){return (x.email||"").toLowerCase()==email}); if(lu){lu.pass=np;saveUsers(users);}
+    document.getElementById('forgotMsg').textContent="Mot de passe changé ! Connecte-toi maintenant.";showView('login');
+  });
 });
 }
 function showChoose(){
