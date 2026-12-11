@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head> 
-  <link rel="manifest" href="manifest.json">
+<head>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#008751">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -84,7 +84,7 @@ input[type=checkbox]{width:18px;height:18px;display:inline-block;vertical-align:
 .page.page-6{grid-template-rows:repeat(3,1fr)}
 .page.page-8{grid-template-rows:repeat(4,1fr)}
 .school-card{width:100%;aspect-ratio:1.58/1;background:var(--bg,#ffffff);position:relative;overflow:hidden;padding:6px 8px 22px;border:3px solid var(--c,#001a8a)}
-.top{display:flex;justify-content:space-between;align-items:center;text-align:center;font-size:7.5px;line-height:1.25;margin-top:2px;background:var(--bg,#ffffff)}
+.top{display:flex;justify-content:space-between;align-items:center;text-align:center;font-size:7.5px;line-height:1.4;margin-top:2px;background:var(--bg,#ffffff);gap:6px}
 .top b{font-size:8px}
 .top-left{display:flex;align-items:center;gap:4px;text-align:left;background:var(--bg,#ffffff)}
 .logo-ministere{width:95px;height:52px;object-fit:contain;display:block;flex-shrink:0;background:var(--bg,#ffffff);mix-blend-mode:multiply}
@@ -95,9 +95,9 @@ input[type=checkbox]{width:18px;height:18px;display:inline-block;vertical-align:
 .info{font-size:10px;line-height:1.75;margin-top:4px;width:68%}
 .lbl{color:var(--c,#001a8a);font-weight:900;text-transform:uppercase;font-size:10px}
 .info b{color:#000}
-.photo-box{position:absolute;right:8px;top:92px;width:88px;height:92px;border:2px solid var(--c,#001a8a);overflow:hidden;background:#eee}
-.photo-box img{width:100%;height:100%;object-fit:cover;object-position:top center}
-.sign-label{position:absolute;right:8px;top:186px;font-size:7px;width:88px;text-align:center;border-top:1px solid #000;padding-top:1px}
+.photo-box{position:absolute;right:8px;top:102px;width:88px;height:92px;border:2px solid var(--c,#001a8a);overflow:hidden;background:#eee}
+.photo-box img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.sign-label{position:absolute;right:8px;top:196px;font-size:7px;width:88px;text-align:center;border-top:1px solid #000;padding-top:1px}
 .flag-center{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:55%;height:12px;display:flex;border:1px solid #000}
 .flag-center div{flex:1}
 .g{background:#008751}.y{background:#fcd116}.r{background:#e8112d}
@@ -134,8 +134,8 @@ table.creator-table td{padding:8px 6px;border-bottom:1px solid #eee;white-space:
 #output{max-width:560px}
 .page{grid-template-columns:1fr!important;gap:14px}
 .page.page-6,.page.page-8{grid-template-rows:none}
-.school-card{aspect-ratio:auto;min-height:265px;padding:10px 12px 30px}
-.top{font-size:10px;line-height:1.3}
+.school-card{aspect-ratio:auto;min-height:275px;padding:10px 12px 30px}
+.top{font-size:10px;line-height:1.4}
 .top b{font-size:10px}
 .logo-ministere{width:130px;height:70px}
 .rp{font-size:11px;padding:5px}
@@ -143,8 +143,9 @@ table.creator-table td{padding:8px 6px;border-bottom:1px solid #eee;white-space:
 .title h3{font-size:13px}
 .info{font-size:13px;line-height:1.9;width:66%}
 .lbl{font-size:13px}
-.photo-box{top:112px;width:110px;height:125px}
-.sign-label{top:239px;width:110px;font-size:9px}
+.photo-box{top:122px;width:110px;height:125px}
+.photo-box img{object-position:50% 30%}
+.sign-label{top:249px;width:110px;font-size:9px}
 .flag-center{height:16px}
 .verso h2{font-size:16px}
 .verso h3{font-size:15px}
@@ -170,8 +171,9 @@ body *{visibility:hidden}
 .title h3{font-size:11px}
 .info{font-size:10px;line-height:1.75;width:68%}
 .lbl{font-size:10px}
-.photo-box{top:92px;width:88px;height:92px}
-.sign-label{top:186px;width:88px;font-size:7px}
+.photo-box{top:102px;width:88px;height:92px}
+.photo-box img{object-position:50% 30%}
+.sign-label{top:196px;width:88px;font-size:7px}
 .flag-center{height:12px}
 .verso h2{font-size:12px}
 .verso h3{font-size:12px}
@@ -533,12 +535,12 @@ document.getElementById('genMsg').textContent="Génération en cours...";documen
 let isSec=(currentOrder=="secondaire"); let ecole=cleanStr(safeVal(document.getElementById('ecole'))); let circ=cleanStr(safeVal(document.getElementById('circ'))),tel=isSec?cleanStr(safeVal(document.getElementById('tel2'))):cleanStr(safeVal(document.getElementById('tel'))),annee=isSec?cleanStr(safeVal(document.getElementById('annee2'))):cleanStr(safeVal(document.getElementById('annee'))),dir=isSec?cleanStr(safeVal(document.getElementById('directeur2'))):cleanStr(safeVal(document.getElementById('directeur'))); let signEl=document.getElementById('signCheck');let showSign=signEl?signEl.checked:false;let signHtml=showSign?'<div class="sign-label">Signature de l\'élève</div>':''; let eleves=[];
 for(let st of list){ let nom=cleanStr(safeVal(st.querySelector('.s-nom'))),prenom=cleanStr(safeVal(st.querySelector('.s-prenom'))),nais=cleanStr(safeVal(st.querySelector('.s-nais'))),lieu=cleanStr(safeVal(st.querySelector('.s-lieu'))),sexe=st.querySelector('.s-sexe')?cleanStr(safeVal(st.querySelector('.s-sexe'))):"",classe=cleanStr(safeVal(st.querySelector('.s-classe'))),table=cleanStr(safeVal(st.querySelector('.s-table'))); let photo=st.dataset.photo||""; if(!photo){let pi=st.querySelector('.s-photo');if(pi&&pi.files&&pi.files[0]){photo=await readFile(pi.files[0]);st.dataset.photo=photo}} eleves.push({nom:nom,prenom:prenom,nais:nais,lieu:lieu,sexe:sexe,classe:classe,table:table,photo:photo}); }
 let groupes=[];let index=0;let premier=true; while(index<eleves.length){let taille=premier?6:8;groupes.push(eleves.slice(index,index+taille));index+=taille;premier=false} let html="";
-groupes.forEach(function(groupe,gi){ let cls=(gi==0)?'page-6':'page-8';let recto="",verso=""; groupe.forEach(function(e){ if(!isSec){ recto+='<div class="school-card" style="--c:'+theme+';--bg:'+bgColor+'"><div class="top"><div class="top-left"><img src="IMG-20261211-WA0013%281%29.jpg" class="logo-ministere"></div><div>🇧🇯<br>FRATERNITÉ - JUSTICE - TRAVAIL</div><div><b>'+ecole+'</b><br>DEV: TRAVAIL-DISCIPLINE-SUCCÈS<br>Tél: '+tel+'</div></div><div class="rp">CIRCONSCRIPTION SCOLAIRE DE '+circ+'</div><div class="title"><h2>CARTE D\'IDENTITÉ SCOLAIRE</h2><h3>'+annee+'</h3></div><div class="info"><span class="lbl">NOM :</span> <b>'+e.nom+'</b><br><span class="lbl">Prénoms :</span> <b>'+e.prenom+'</b><br><span class="lbl">Né(e) le :</span> <b>'+e.nais+'</b> <span class="lbl">à</span> <b>'+e.lieu+'</b><br><span class="lbl">Sexe :</span> <b>'+e.sexe+'</b><br><span class="lbl">Classe :</span> <b>'+e.classe+'</b><br><span class="lbl">N° DE TABLE :</span> <b>'+e.table+'</b></div><div class="photo-box">'+(e.photo?'<img src="'+e.photo+'">':'')+'</div>'+signHtml+FLAG+'</div>'; verso+='<div class="school-card verso" style="--c:'+theme+';--bg:'+bgColor+'"><h2>'+ecole+'</h2><h3>CARTE D\'IDENTITÉ SCOLAIRE '+annee+'</h3><div class="directeur"><span class="lbl2">Le Directeur,</span><br><b>'+dir+'</b><div class="cachet-under">'+(cachetSrc?'<img src="'+cachetSrc+'">':'')+'</div></div><div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data='+encodeURIComponent(e.nom+'-'+e.prenom)+'"></div>'+FLAG+'</div>'; } else { let isTLE=e.classe.indexOf("TLE")==0; let labelMat=isTLE?"N° DE TABLE":"N° MATRICULE"; recto+='<div class="school-card" style="--c:'+theme+';--bg:'+bgColor+'"><div class="top"><div class="top-left"><img src="IMG-20261211-WA0014%281%29.jpg" class="logo-ministere"></div><div>🇧🇯<br>FRATERNITÉ - JUSTICE - TRAVAIL</div><div><b>'+ecole+'</b><br>DEV: TRAVAIL-DISCIPLINE-SUCCÈS<br>Tél: '+tel+'</div></div><div class="rp">COLLÈGE D\'ENSEIGNEMENT GÉNÉRAL - '+ecole+'</div><div class="title"><h2>CARTE D\'IDENTITÉ SCOLAIRE</h2><h3>'+annee+'</h3></div><div class="info"><span class="lbl">NOM :</span> <b>'+e.nom+'</b><br><span class="lbl">Prénoms :</span> <b>'+e.prenom+'</b><br><span class="lbl">Né(e) le :</span> <b>'+e.nais+'</b> <span class="lbl">à</span> <b>'+e.lieu+'</b><br><span class="lbl">Classe :</span> <b>'+e.classe+'</b><br><span class="lbl">'+labelMat+' :</span> <b>'+e.table+'</b></div><div class="photo-box">'+(e.photo?'<img src="'+e.photo+'">':'')+'</div>'+signHtml+FLAG+'</div>'; verso+='<div class="school-card verso" style="--c:'+theme+';--bg:'+bgColor+'"><h2>'+ecole+'</h2><h3>CARTE D\'IDENTITÉ SCOLAIRE '+annee+'</h3><div class="directeur"><span class="lbl2">Le Directeur,</span><br><b>'+dir+'</b><div class="cachet-under">'+(cachetSrc?'<img src="'+cachetSrc+'">':'')+'</div></div><div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data='+encodeURIComponent(e.nom+'-'+e.prenom)+'"></div>'+FLAG+'</div>'; } }); html+='<div class="page '+cls+'">'+recto+'</div><div class="page '+cls+'">'+verso+'</div>'; });
+groupes.forEach(function(groupe,gi){ let cls=(gi==0)?'page-6':'page-8';let recto="",verso=""; groupe.forEach(function(e){ if(!isSec){ recto+='<div class="school-card" style="--c:'+theme+';--bg:'+bgColor+'"><div class="top"><div class="top-left"><img src="IMG-20261211-WA0013%281%29.jpg" class="logo-ministere"></div><div>🇧🇯<br>FRATERNITÉ - JUSTICE<br>TRAVAIL</div><div><b>'+ecole+'</b><br>DEV: TRAVAIL-DISCIPLINE-SUCCÈS<br>Tél: '+tel+'</div></div><div class="rp">CIRCONSCRIPTION SCOLAIRE DE '+circ+'</div><div class="title"><h2>CARTE D\'IDENTITÉ SCOLAIRE</h2><h3>'+annee+'</h3></div><div class="info"><span class="lbl">NOM :</span> <b>'+e.nom+'</b><br><span class="lbl">Prénoms :</span> <b>'+e.prenom+'</b><br><span class="lbl">Né(e) le :</span> <b>'+e.nais+'</b> <span class="lbl">à</span> <b>'+e.lieu+'</b><br><span class="lbl">Sexe :</span> <b>'+e.sexe+'</b><br><span class="lbl">Classe :</span> <b>'+e.classe+'</b><br><span class="lbl">N° DE TABLE :</span> <b>'+e.table+'</b></div><div class="photo-box">'+(e.photo?'<img src="'+e.photo+'">':'')+'</div>'+signHtml+FLAG+'</div>'; verso+='<div class="school-card verso" style="--c:'+theme+';--bg:'+bgColor+'"><h2>'+ecole+'</h2><h3>CARTE D\'IDENTITÉ SCOLAIRE '+annee+'</h3><div class="directeur"><span class="lbl2">Le Directeur,</span><br><b>'+dir+'</b><div class="cachet-under">'+(cachetSrc?'<img src="'+cachetSrc+'">':'')+'</div></div><div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data='+encodeURIComponent(e.nom+'-'+e.prenom)+'"></div>'+FLAG+'</div>'; } else { let isTLE=e.classe.indexOf("TLE")==0; let labelMat=isTLE?"N° DE TABLE":"N° MATRICULE"; recto+='<div class="school-card" style="--c:'+theme+';--bg:'+bgColor+'"><div class="top"><div class="top-left"><img src="IMG-20261211-WA0014%281%29.jpg" class="logo-ministere"></div><div>🇧🇯<br>FRATERNITÉ - JUSTICE<br>TRAVAIL</div><div><b>'+ecole+'</b><br>DEV: TRAVAIL-DISCIPLINE-SUCCÈS<br>Tél: '+tel+'</div></div><div class="rp">COLLÈGE D\'ENSEIGNEMENT GÉNÉRAL - '+ecole+'</div><div class="title"><h2>CARTE D\'IDENTITÉ SCOLAIRE</h2><h3>'+annee+'</h3></div><div class="info"><span class="lbl">NOM :</span> <b>'+e.nom+'</b><br><span class="lbl">Prénoms :</span> <b>'+e.prenom+'</b><br><span class="lbl">Né(e) le :</span> <b>'+e.nais+'</b> <span class="lbl">à</span> <b>'+e.lieu+'</b><br><span class="lbl">Classe :</span> <b>'+e.classe+'</b><br><span class="lbl">'+labelMat+' :</span> <b>'+e.table+'</b></div><div class="photo-box">'+(e.photo?'<img src="'+e.photo+'">':'')+'</div>'+signHtml+FLAG+'</div>'; verso+='<div class="school-card verso" style="--c:'+theme+';--bg:'+bgColor+'"><h2>'+ecole+'</h2><h3>CARTE D\'IDENTITÉ SCOLAIRE '+annee+'</h3><div class="directeur"><span class="lbl2">Le Directeur,</span><br><b>'+dir+'</b><div class="cachet-under">'+(cachetSrc?'<img src="'+cachetSrc+'">':'')+'</div></div><div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data='+encodeURIComponent(e.nom+'-'+e.prenom)+'"></div>'+FLAG+'</div>'; } }); html+='<div class="page '+cls+'">'+recto+'</div><div class="page '+cls+'">'+verso+'</div>'; });
 document.getElementById('pages').innerHTML=html; document.getElementById('output').style.display='block'; document.getElementById('output').scrollIntoView({behavior:'smooth'}); let st=getStats(); st.cartes+=eleves.length; saveStats(st); document.getElementById('genMsg').textContent="✅ "+eleves.length+" cartes générées ! Page 1 = Recto, Page 2 = Verso. Clique sur IMPRIMER."; document.getElementById('genMsg').style.color="#008751";
 }catch(err){ alert("Erreur : "+err.message); }
 }
-</script> 
-  <script>
+</script>
+<script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
 }
