@@ -200,7 +200,7 @@ body *{visibility:hidden}
 </div>
 <div id="viewCreatorSignup" class="hidden">
 <h2 style="color:#001a8a;margin-top:30px">Créer mon compte de suivi (Créateur)</h2>
-<p style="font-size:13px;color:#555">C'est toi qui choisis ton E-mail et ton mot de passe de suivi. <b>Après ta création, ce bouton disparaîtra pour toujours, toi seul auras ce compte.</b></p>
+<p style="font-size:13px;color:#555">C'est toi qui choisis ton E-mail et ton mot de passe de suivi. Si tu as déjà créé ce compte une fois, ne le recrée pas, clique sur "J'ai déjà mon compte de suivi, me connecter".</p>
 <label>Nom</label><input id="c-nom" placeholder="Ex: TOGLA">
 <label>Prénoms</label><input id="c-prenom" placeholder="Ex: Igor">
 <label>Ton E-mail de suivi</label><input id="c-email" type="email" placeholder="Ton E-mail de suivi">
@@ -212,7 +212,6 @@ body *{visibility:hidden}
 </div>
 <div id="viewForgot" class="hidden">
 <h2 style="color:#0f3d2e;margin-top:30px">Mot de passe oublié</h2>
-<p style="font-size:12px;color:#555">Tu vas recevoir un lien sécurisé par Gmail pour changer ton mot de passe.</p>
 <label>Ton E-mail (celui du compte)</label><input id="f-nom" type="email" placeholder="Ex: exemple@gmail.com">
 <label>Nouveau mot de passe</label><input id="f-pass" type="password">
 <button type="button" class="btn-main" onclick="doForgot()">CHANGER LE MOT DE PASSE</button>
@@ -295,7 +294,7 @@ const firebaseConfig={apiKey:"AIzaSyDmcxZDRuArMwjFWdzmcRhD42YS3Xp9jDs",authDomai
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 let maintenanceOn=false, isCreatorSession=false, creatorUser=null;
-db.ref('settings/maintenance').on('value',function(snap){ maintenanceOn=(snap.val()===true); refreshMaintenanceUI(); if(currentUser && maintenanceOn){let b=document.getElementById('maintUserBlock');let n=document.getElementById('normalDashContent'); if(b) b.classList.remove('hidden'); if(n) n.classList.add('hidden');} if(currentUser && !maintenanceOn){let b=document.getElementById('maintUserBlock');let n=document.getElementById('normalDashContent'); if(b) b.classList.add('hidden'); if(n) n.classList.remove('hidden');} });
+try{ db.ref('settings/maintenance').on('value',function(snap){ maintenanceOn=(snap.val()===true); refreshMaintenanceUI(); }); }catch(e){}
 let theme="#001a8a",bgColor="#ffffff",cachetSrc="",count=0,currentUser=null,currentOrder="primaire", allUsersFromFirebase=[];
 const FLAG='<div class="flag-center"><div class="g"></div><div class="y"></div><div class="r"></div></div>';
 let loaderTimer=null;
@@ -319,41 +318,43 @@ function refreshMaintenanceUI(){
 function toggleMaintenance(){
   if(!isCreatorSession){alert('Seul le créateur peut faire ça.');return;}
   let newVal=!isMaintenance();
-  db.ref('settings/maintenance').set(newVal).then(function(){ if(newVal) alert('🚧 Plateforme mise en MAINTENANCE.'); else alert('✅ Maintenance enlevée. Plateforme OUVERTE.'); });
+  try{ db.ref('settings/maintenance').set(newVal).then(function(){ if(newVal) alert('🚧 Plateforme mise en MAINTENANCE.'); else alert('✅ Maintenance enlevée. Plateforme OUVERTE.'); }); }catch(e){ maintenanceOn=newVal; refreshMaintenanceUI(); }
 }
 function openDrawer(){showLoader('Ouverture...'); setTimeout(function(){hideLoader();document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show')},400)}
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
 function showView(v){['login','signup','forgot','creatorSignup'].forEach(function(x){let el=document.getElementById('view'+x.charAt(0).toUpperCase()+x.slice(1)); if(el) el.classList.add('hidden')});document.getElementById('view'+v.charAt(0).toUpperCase()+v.slice(1)).classList.remove('hidden')}
 function getUsers(){try{return JSON.parse(localStorage.getItem('users')||'[]')}catch(e){return[]}}
 function saveUsers(u){localStorage.setItem('users',JSON.stringify(u))}
+function getLocalCreator(){ try{ return JSON.parse(localStorage.getItem('tigor_creator')||'null'); }catch(e){ return null; } }
 function doCreatorSignup(){
   showLoader('Création de ton compte créateur...');
   let nom=document.getElementById('c-nom').value.trim(), prenom=document.getElementById('c-prenom').value.trim(), email=document.getElementById('c-email').value.trim().toLowerCase(), tel=document.getElementById('c-tel').value.trim(), pass=document.getElementById('c-pass').value;
   if(!nom||!prenom||!email||!tel||!pass){hideLoader();document.getElementById('creatorSignupMsg').textContent="Remplis toutes les cases créateur.";return}
-  db.ref('creators/'+emailKey(email)).once('value').then(function(snap){
-    if(snap.val()){hideLoader();document.getElementById('creatorSignupMsg').textContent="Ce compte créateur existe déjà. Clique sur 'J'ai déjà mon compte de suivi, me connecter'.";return}
-    let creator={nom:nom, prenom:prenom, email:email, tel:tel, pass:pass, role:'createur', date:new Date().toLocaleString('fr-FR')};
-    db.ref('creators/'+emailKey(email)).set(creator).then(function(){ creatorUser=creator; isCreatorSession=true; try{localStorage.setItem('tigor_creator', JSON.stringify(creator))}catch(e){} hideLoader(); closeDrawer(); openBureau(); alert("✅ Compte créateur créé ! Bienvenue "+prenom+" "+nom+"."); }).catch(function(){hideLoader();document.getElementById('creatorSignupMsg').textContent="Connexion lente, réessaie."});
-  }).catch(function(){hideLoader();document.getElementById('creatorSignupMsg').textContent="Connexion lente, réessaie."});
+  let localC=getLocalCreator();
+  if(localC && (localC.email||'').toLowerCase()==email){hideLoader();document.getElementById('creatorSignupMsg').textContent="Ce compte créateur existe déjà dans ce téléphone. Clique sur 'J'ai déjà mon compte de suivi, me connecter'.";return}
+  let creator={nom:nom, prenom:prenom, email:email, tel:tel, pass:pass, role:'createur', date:new Date().toLocaleString('fr-FR')};
+  try{localStorage.setItem('tigor_creator', JSON.stringify(creator))}catch(e){}
+  try{
+    db.ref('creators/'+emailKey(email)).set(creator).then(function(){ creatorUser=creator; isCreatorSession=true; hideLoader(); closeDrawer(); openBureau(); alert("✅ Compte créateur créé ! Bienvenue "+prenom+" "+nom+"."); }).catch(function(){ creatorUser=creator; isCreatorSession=true; hideLoader(); closeDrawer(); openBureau(); });
+  }catch(e){ creatorUser=creator; isCreatorSession=true; hideLoader(); closeDrawer(); openBureau(); }
 }
 function openBureau(){
   document.getElementById('home').classList.add('hidden'); document.getElementById('dash').classList.add('hidden'); document.getElementById('choose').classList.add('hidden'); document.getElementById('bureau').classList.remove('hidden');
   if(creatorUser){ document.getElementById('bureauName').textContent="👑 BUREAU CRÉATEUR - "+(creatorUser.prenom||"")+" "+(creatorUser.nom||""); document.getElementById('bureauEmail').textContent=(creatorUser.email||""); }
   let st=getStats(); document.getElementById('statConnexions').textContent=st.connexions; document.getElementById('statCartes').textContent=st.cartes;
-  updateCreatorBox(); ecouterTousLesUtilisateurs(); refreshMaintenanceUI();
+  updateCreatorBox(); refreshMaintenanceUI();
 }
-function logoutCreator(){isCreatorSession=false; creatorUser=null; try{localStorage.removeItem('tigor_creator')}catch(e){} document.getElementById('bureau').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); refreshMaintenanceUI();}
+function logoutCreator(){isCreatorSession=false; creatorUser=null; document.getElementById('bureau').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); refreshMaintenanceUI();}
 function backToHomeFromBureau(){document.getElementById('bureau').classList.add('hidden'); document.getElementById('home').classList.remove('hidden');}
-function ecouterTousLesUtilisateurs(){ db.ref('users').on('value', function(snap){ let data=snap.val()||{}; allUsersFromFirebase=Object.values(data); let el=document.getElementById('statUsers'); if(el) el.textContent=allUsersFromFirebase.length; updateCreatorBox(); }); }
 function updateCreatorBox(){
   if(!isCreatorSession) return; refreshMaintenanceUI();
-  let users=allUsersFromFirebase.length>0 ? allUsersFromFirebase : getUsers();
+  let users=getUsers();
   let su=document.getElementById('statUsers'); if(su) su.textContent=users.length;
   let q=(document.getElementById('creatorSearch')?document.getElementById('creatorSearch').value:"").toLowerCase().trim();
   let filt=users.filter(function(u){if(!q) return true;return ((u.nom||"")+" "+(u.prenom||"")+" "+(u.ecole||"")+" "+(u.com||"")+" "+(u.dep||"")+" "+(u.email||"")+" "+(u.tel||"")).toLowerCase().includes(q)});
   let body=document.getElementById('creatorTableBody'); if(!body) return; body.innerHTML="";
   filt.forEach(function(u,i){let tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td><b>'+(u.nom||"")+'</b></td><td>'+(u.prenom||"")+'</td><td>'+(u.email||"")+'</td><td>'+(u.poste||"")+'</td><td>'+(u.ecole||"")+'</td><td>'+(u.com||"")+'</td><td>'+(u.dep||"")+'</td><td>'+(u.tel||'')+'</td>';body.appendChild(tr)});
-  document.getElementById('creatorEmpty').textContent=filt.length==0?"Aucun utilisateur pour le moment.":"";
+  document.getElementById('creatorEmpty').textContent=filt.length==0?"Aucun utilisateur sur ce téléphone pour le moment. Les utilisateurs qui s'inscrivent ici apparaîtront ici.":"";
 }
 function normaliserTel(t){return (t||'').replace(/[^0-9]/g,'').slice(-10)}
 function doSignup(){
@@ -363,55 +364,57 @@ if(!nom||!prenom||!email||!tel||!poste||!dep||!com||!ecole||!pass){hideLoader();
 let users=getUsers();
 if(users.find(function(u){return (u.email||"").toLowerCase()==email})){hideLoader();document.getElementById('signupMsg').textContent="Cet E-mail a déjà un compte. Clique sur 'J'ai déjà un compte, me connecter'.";return}
 let user={nom:nom,prenom:prenom,email:email,tel:tel,poste:poste,dep:dep,com:com,ecole:ecole,pass:pass,date:new Date().toLocaleString('fr-FR')};
-db.ref('users/'+emailKey(email)).once('value').then(function(snap){
-  if(snap.val()){hideLoader();document.getElementById('signupMsg').textContent="Cet E-mail a déjà un compte. Connecte-toi.";return;}
-  db.ref('users/'+emailKey(email)).set(user).then(function(){ users.push(user);saveUsers(users); currentUser=user; let st=getStats();st.connexions++;saveStats(st); hideLoader(); showChoose(); }).catch(function(){hideLoader();document.getElementById('signupMsg').textContent="Connexion lente, réessaie."});
-}).catch(function(){hideLoader();document.getElementById('signupMsg').textContent="Connexion lente, réessaie."});
+users.push(user);saveUsers(users); currentUser=user;
+try{ db.ref('users/'+emailKey(email)).set(user); }catch(e){}
+let st=getStats();st.connexions++;saveStats(st); hideLoader(); showChoose();
 }
 function doLogin(){
 let id=document.getElementById('loginId').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value;
 if(!id||!pass){document.getElementById('loginMsg').textContent="Mets ton E-mail et ton mot de passe.";return}
 showLoader('Connexion en cours...');
-db.ref('creators/'+emailKey(id)).once('value').then(function(snapC){
-  let c=snapC.val();
-  if(c){
-    if(c.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe créateur incorrect.";return}
-    creatorUser={nom:c.nom||"", prenom:c.prenom||"", email:c.email||id, tel:c.tel||"", pass:c.pass};
-    isCreatorSession=true;
-    try{localStorage.setItem('tigor_creator', JSON.stringify(creatorUser))}catch(e){}
-    hideLoader(); closeDrawer(); openBureau();
-    return;
+setTimeout(function(){
+  // 1. D'ABORD on regarde dans le téléphone, sans attendre Firebase
+  let localC=getLocalCreator();
+  if(localC && (localC.email||'').toLowerCase()==id){
+    if(localC.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe créateur incorrect.";return}
+    creatorUser=localC; isCreatorSession=true; hideLoader(); closeDrawer(); openBureau(); return;
   }
-  db.ref('users/'+emailKey(id)).once('value').then(function(snap){
-    let u=snap.val();
-    if(!u){ u=getUsers().find(function(x){return (x.email||"").toLowerCase()==id}); }
-    if(!u){hideLoader();document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore. Crée un compte.";return}
-    if(u.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe incorrect. Clique sur 'Mot de passe oublié'.";return}
-    if(isMaintenance()){hideLoader();document.getElementById('loginMsg').textContent="🚧 Plateforme en maintenance.";return}
-    currentUser={nom:u.nom||"", prenom:u.prenom||"", email:u.email||id, tel:u.tel||"", poste:u.poste||"", dep:u.dep||"", com:u.com||"", ecole:u.ecole||"", pass:u.pass};
-    let users=getUsers(); if(!users.find(function(x){return (x.email||"").toLowerCase()==id})){ users.push(currentUser); saveUsers(users); }
-    let st=getStats();st.connexions++;saveStats(st);hideLoader();showChoose();
-  }).catch(function(){hideLoader();document.getElementById('loginMsg').textContent="Connexion lente, réessaie."});
-}).catch(function(){hideLoader();document.getElementById('loginMsg').textContent="Connexion lente, réessaie."});
+  let localU=getUsers().find(function(x){return (x.email||"").toLowerCase()==id});
+  if(localU){
+    if(localU.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe incorrect. Clique sur 'Mot de passe oublié'.";return}
+    currentUser=localU; let st=getStats();st.connexions++;saveStats(st); hideLoader(); showChoose(); return;
+  }
+  // 2. Si pas dans le téléphone, on essaie Firebase en secours
+  try{
+    db.ref('creators/'+emailKey(id)).once('value').then(function(snapC){
+      let c=snapC.val();
+      if(c){
+        if(c.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe créateur incorrect.";return}
+        creatorUser={nom:c.nom||"", prenom:c.prenom||"", email:c.email||id, tel:c.tel||"", pass:c.pass}; isCreatorSession=true;
+        try{localStorage.setItem('tigor_creator', JSON.stringify(creatorUser))}catch(e){}
+        hideLoader(); closeDrawer(); openBureau(); return;
+      }
+      db.ref('users/'+emailKey(id)).once('value').then(function(snap){
+        let u=snap.val();
+        if(!u){hideLoader();document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore. Crée un compte.";return}
+        if(u.pass!==pass){hideLoader();document.getElementById('loginMsg').textContent="Mot de passe incorrect. Clique sur 'Mot de passe oublié'.";return}
+        currentUser={nom:u.nom||"", prenom:u.prenom||"", email:u.email||id, tel:u.tel||"", poste:u.poste||"", dep:u.dep||"", com:u.com||"", ecole:u.ecole||"", pass:u.pass};
+        let users=getUsers(); if(!users.find(function(x){return (x.email||"").toLowerCase()==id})){ users.push(currentUser); saveUsers(users); }
+        let st=getStats();st.connexions++;saveStats(st);hideLoader();showChoose();
+      }).catch(function(){hideLoader();document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore sur ce téléphone. Crée un compte.";});
+    }).catch(function(){hideLoader();document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore sur ce téléphone. Crée un compte.";});
+  }catch(e){ hideLoader(); document.getElementById('loginMsg').textContent="Ce compte n'existe pas encore sur ce téléphone. Crée un compte."; }
+},500);
 }
 function doForgot(){
 let email=document.getElementById('f-nom').value.trim().toLowerCase(),np=document.getElementById('f-pass').value;
 if(!email||!np){document.getElementById('forgotMsg').textContent="Mets ton E-mail et ton nouveau mot de passe.";return}
 showLoader('Changement du mot de passe...');
-db.ref('users/'+emailKey(email)).once('value').then(function(snap){
-  let u=snap.val();
-  if(!u){
-    db.ref('creators/'+emailKey(email)).once('value').then(function(snapC){
-      if(!snapC.val()){hideLoader();document.getElementById('forgotMsg').textContent="Compte non trouvé. Crée d'abord ton compte.";return}
-      db.ref('creators/'+emailKey(email)+'/pass').set(np).then(function(){hideLoader();document.getElementById('forgotMsg').textContent="Mot de passe créateur changé ! Connecte-toi maintenant.";showView('login');});
-    });
-    return;
-  }
-  db.ref('users/'+emailKey(email)+'/pass').set(np).then(function(){
-    let users=getUsers();let lu=users.find(function(x){return (x.email||"").toLowerCase()==email}); if(lu){lu.pass=np;saveUsers(users);}
-    hideLoader();document.getElementById('forgotMsg').textContent="Mot de passe changé ! Connecte-toi maintenant.";showView('login');
-  });
-});
+let localC=getLocalCreator();
+if(localC && (localC.email||'').toLowerCase()==email){ localC.pass=np; try{localStorage.setItem('tigor_creator', JSON.stringify(localC))}catch(e){} hideLoader(); document.getElementById('forgotMsg').textContent="Mot de passe créateur changé ! Connecte-toi maintenant."; showView('login'); return; }
+let users=getUsers(); let lu=users.find(function(x){return (x.email||"").toLowerCase()==email});
+if(lu){ lu.pass=np; saveUsers(users); try{ db.ref('users/'+emailKey(email)+'/pass').set(np); }catch(e){} hideLoader(); document.getElementById('forgotMsg').textContent="Mot de passe changé ! Connecte-toi maintenant."; showView('login'); return; }
+hideLoader(); document.getElementById('forgotMsg').textContent="Compte non trouvé sur ce téléphone. Crée d'abord ton compte.";
 }
 function showChoose(){
 closeDrawer();document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.add('hidden');document.getElementById('bureau').classList.add('hidden');document.getElementById('choose').classList.remove('hidden');
