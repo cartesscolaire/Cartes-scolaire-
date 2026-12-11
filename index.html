@@ -159,9 +159,10 @@ body *{visibility:hidden}
 #output,#output *{visibility:visible}
 #output{display:block!important;max-width:none;padding:0;position:absolute;top:0;left:0;width:100%}
 .no-print,.header-compact,.drawer,.overlay,#home,#choose,#bureau,.credit-top{display:none!important}
-.page{grid-template-columns:1fr 1fr!important;gap:5px;margin-bottom:0}
-.page.page-6{height:210mm;grid-template-rows:repeat(3,1fr)}
-.page.page-8{height:287mm;grid-template-rows:repeat(4,1fr)}
+.page{grid-template-columns:1fr 1fr!important;gap:5px;margin-bottom:0;page-break-after:always!important;break-after:page!important;page-break-inside:avoid}
+.page:last-child{page-break-after:auto!important;break-after:auto!important}
+.page.page-6{height:277mm;grid-template-rows:repeat(3,1fr)}
+.page.page-8{height:277mm;grid-template-rows:repeat(4,1fr)}
 .school-card{aspect-ratio:1.58/1;min-height:0;padding:6px 8px 22px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .top{font-size:7.5px}
 .top b{font-size:8px}
